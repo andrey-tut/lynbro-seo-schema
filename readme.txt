@@ -4,7 +4,7 @@ Tags: seo, schema, breadcrumbs, opengraph, sitemap
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.7.0
+Stable tag: 1.8.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -186,6 +186,14 @@ removes its settings; your per-page titles and descriptions are left alone,
 because they are your writing.
 
 == Changelog ==
+
+= 1.8.1 =
+* Funnel pages: the built-in slug list also covers tak-for-din-bestilling, kvittering, order-confirmation, ordrebekraeftelse, kasse and min-konto, so a fresh Danish or English shop or salon needs no setup. Own slugs still go in Settings → Indexing → Funnel pages.
+
+= 1.8.0 =
+* New: funnel pages stay out of search. Cart, checkout and account pages (WooCommerce), thank-you and booking-confirmation pages and Amelia's customer and employee panels get noindex and are left out of the sitemap, IndexNow and llms.txt: a visitor arriving from search would otherwise be thanked for a booking they never made. On by default; switch it off or add your own page slugs under SEO → Indexing. A page with "Index even if the rules say no" ticked is never treated as a funnel page.
+* Page-builder template types (Elementor library and landing pages, Elementor floating buttons, Beaver Builder, Oxygen, Porto, Brizy, Avada templates) are never listed in the sitemap: their URLs only render a template or fall back to the front page. Filter `lynbro_seo_sitemap_excluded_types` to change the list.
+* Polylang: an hreflang alternate that only points at the home of a language the static front page is not translated into is dropped. Such a home redirects or lists nothing, and an alternate pointing at a redirect makes Google ignore the whole set.
 
 = 1.7.0 =
 * The assistant now writes descriptions through the WordPress AI Client: connect an AI provider once under Settings → Connectors (WordPress 7.0 or newer) and the assistant uses it. The plugin no longer stores an OpenAI key or model, and the key saved by earlier versions is removed from the settings on update. On WordPress older than 7.0 the assistant explains what it needs; everything else works as before.

@@ -142,6 +142,10 @@ class Lynbro_SEO_Robots {
 			}
 		}
 
+		if ( $context->post instanceof WP_Post && self::is_funnel_page( $context->post ) ) {
+			return 'funnel';
+		}
+
 		$rules = Lynbro_SEO_Settings::get( 'noindex', array() );
 		$rules = is_array( $rules ) ? $rules : array();
 
@@ -217,5 +221,98 @@ class Lynbro_SEO_Robots {
 	public static function taxonomy_excluded( $taxonomy ) {
 		$rules = Lynbro_SEO_Settings::get( 'noindex', array() );
 		return is_array( $rules ) && ! empty( $rules[ 'tax:' . $taxonomy ] );
+	}
+
+	/**
+	 * Page-builder template post types. Their URLs only render a template or
+	 * fall back to the front page, so they never belong in a sitemap.
+	 *
+	 * @return array<int,string>
+	 */
+	public static function builder_types() {
+		/**
+		 * Filter the post types that are never listed in the sitemap.
+		 *
+		 * @param array<int,string> $types Post type names.
+		 */
+		return (array) apply_filters(
+			'lynbro_seo_sitemap_excluded_types',
+			array( 'elementor_library', 'e-landing-page', 'e-floating-buttons', 'fl-builder-template', 'ct_template', 'porto_builder', 'brizy_template', 'fusion_template', 'oxy_user_library' )
+		);
+	}
+
+	/**
+	 * Slugs of pages that only make sense inside a funnel: a visitor arriving
+	 * from search would be told "thank you for booking" without having booked,
+	 * or land on an empty cart or a login form.
+	 *
+	 * @return array<int,string>
+	 */
+	public static function funnel_slugs() {
+		$slugs = array(
+			'confirmation-booking',
+			'booking-confirmation',
+			'booking-confirmed',
+			'thank-you',
+			'thanks',
+			'tak',
+			'tak-for-din-booking',
+			'tak-for-din-bestilling',
+			'kvittering',
+			'order-received',
+			'order-confirmation',
+			'ordrebekraeftelse',
+			'checkout',
+			'kasse',
+			'cart',
+			'kurv',
+			'my-account',
+			'min-konto',
+			// Amelia customer and employee cabinets: login screens.
+			'customer-panel',
+			'employee-panel',
+			'amelia-customer-panel',
+			'amelia-employee-panel',
+		);
+		$extra = (string) Lynbro_SEO_Settings::get( 'funnel_slugs', '' );
+		if ( '' !== $extra ) {
+			$slugs = array_merge( $slugs, array_filter( array_map( 'trim', explode( ',', $extra ) ) ) );
+		}
+		/**
+		 * Filter the funnel page slugs. `lynbro_seo_utility_page_slugs` is the
+		 * name the single-site mu-plugin used; both are applied.
+		 *
+		 * @param array<int,string> $slugs Page slugs.
+		 */
+		$slugs = (array) apply_filters( 'lynbro_seo_utility_page_slugs', $slugs );
+		return array_values( array_unique( array_map( 'strval', (array) apply_filters( 'lynbro_seo_funnel_slugs', $slugs ) ) ) );
+	}
+
+	/**
+	 * Is this a funnel page (cart, checkout, account, thank-you, booking
+	 * confirmation) that should stay out of search? Off when the owner turned
+	 * the rule off; a page the owner marked "index anyway" is never one.
+	 *
+	 * @param WP_Post $post Post.
+	 * @return bool
+	 */
+	public static function is_funnel_page( $post ) {
+		if ( ! $post instanceof WP_Post || 'page' !== $post->post_type ) {
+			return false;
+		}
+		if ( ! Lynbro_SEO_Settings::get( 'funnel_noindex', 1 ) ) {
+			return false;
+		}
+		if ( get_post_meta( $post->ID, '_lynbro_seo_index', true ) ) {
+			return false;
+		}
+		if ( function_exists( 'wc_get_page_id' ) ) {
+			foreach ( array( 'cart', 'checkout', 'myaccount' ) as $wc_page ) {
+				if ( (int) wc_get_page_id( $wc_page ) === (int) $post->ID ) {
+					return true;
+				}
+			}
+		}
+		return in_array( (string) $post->post_name, self::funnel_slugs(), true );
 	}
 }

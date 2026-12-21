@@ -19,7 +19,8 @@
       "wporg": false
     },
     {
-      "slug": "lynbro-analytics",
+      "slug": "lynbro-web-analytics",
+      "menu_slug": "lynbro-analytics",
       "name": "Analytics",
       "icon": "📊",
       "tagline": "Self-hosted, cookieless analytics with funnels. Visitor data never leaves your database.",
@@ -185,11 +186,12 @@
     },
     {
       "slug": "lynbro-seo-schema",
+      "menu_slug": "lynbro-seo",
       "name": "SEO",
       "icon": "🔎",
       "tagline": "Lean SEO with free LocalBusiness schema, sitemaps and social cards. Nothing phones home.",
       "menu_position": 50,
-      "wporg": false
+      "wporg": true
     },
     {
       "slug": "lynbro-smtp-mailer",
@@ -223,6 +225,14 @@
       "menu_position": 54,
       "wporg": false,
       "menu_slug": "lynbro-instagram"
+    },
+    {
+      "slug": "lynbro-social-publish",
+      "name": "Social Publish",
+      "icon": "📣",
+      "tagline": "Share each post to LinkedIn — your profile and company pages — the moment it goes live, as a native image post. Post from Telegram too.",
+      "menu_position": 55,
+      "wporg": false
     },
     {
       "slug": "lynbro-reviews-cache",
@@ -312,6 +322,22 @@
       "fits": [
         "woocommerce"
       ]
+    },
+    {
+      "slug": "lynbro-project-portal",
+      "name": "Project Portal",
+      "icon": "📋",
+      "tagline": "One place for you and your web developer, inside your own site: the plan, the time spent, and comments pinned to the exact spot on the page.",
+      "menu_position": 57,
+      "wporg": false
+    },
+    {
+      "slug": "lynbro-amelia-toolkit",
+      "name": "Amelia Toolkit",
+      "icon": "🗓️",
+      "tagline": "Fixes for the everyday snags of Amelia booking: why a booking failed, slots that get refused, returning customers, a customer-panel guard.",
+      "menu_position": 46,
+      "wporg": false
     }
   ]
 }

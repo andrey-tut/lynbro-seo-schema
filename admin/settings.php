@@ -344,6 +344,27 @@ function lynbro_seo_render_indexing() {
 		echo '</tbody></table>';
 	}
 
+	echo '<h2>' . esc_html__( 'Funnel pages', 'lynbro-seo-schema' ) . '</h2>';
+	printf(
+		'<p><label><input type="checkbox" name="%1$s[funnel_noindex]" value="1" %2$s /> %3$s</label></p>',
+		esc_attr( LYNBRO_SEO_OPTION ),
+		checked( (bool) Lynbro_SEO_Settings::get( 'funnel_noindex', 1 ), true, false ),
+		esc_html__( 'Keep cart, checkout, account, thank-you and booking-confirmation pages out of search and out of the sitemap', 'lynbro-seo-schema' )
+	);
+	printf(
+		'<p><label for="lynbro-seo-funnel-slugs">%1$s</label><br /><input type="text" class="regular-text" id="lynbro-seo-funnel-slugs" name="%2$s[funnel_slugs]" value="%3$s" /></p><p class="description">%4$s</p>',
+		esc_html__( 'Other funnel pages (page slugs, comma-separated)', 'lynbro-seo-schema' ),
+		esc_attr( LYNBRO_SEO_OPTION ),
+		esc_attr( (string) Lynbro_SEO_Settings::get( 'funnel_slugs', '' ) ),
+		esc_html(
+			sprintf(
+				/* translators: %s: comma-separated list of page slugs. */
+				__( 'Always included: WooCommerce cart, checkout and account pages, and pages with these slugs: %s. A page with "Index even if the rules say no" ticked in its SEO box is never treated as a funnel page.', 'lynbro-seo-schema' ),
+				'thank-you, tak, booking-confirmation, order-received, customer-panel …'
+			)
+		)
+	);
+
 	echo '<h2>' . esc_html__( 'Archives to switch off entirely', 'lynbro-seo-schema' ) . '</h2>';
 	printf(
 		'<p class="description">%s</p>',

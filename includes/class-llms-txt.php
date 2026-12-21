@@ -296,7 +296,7 @@ class Lynbro_SEO_Llms_Txt {
 				$args['lang'] = $lang;
 			}
 			foreach ( get_posts( $args ) as $post ) {
-				if ( get_post_meta( $post->ID, Lynbro_SEO_Robots::META_NOINDEX, true ) ) {
+				if ( get_post_meta( $post->ID, Lynbro_SEO_Robots::META_NOINDEX, true ) || Lynbro_SEO_Robots::is_funnel_page( $post ) ) {
 					continue;
 				}
 				$out[] = $post;

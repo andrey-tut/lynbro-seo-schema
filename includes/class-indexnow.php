@@ -120,7 +120,7 @@ class Lynbro_SEO_IndexNow {
 		if ( ! in_array( $post->post_type, Lynbro_SEO_Sitemap::included_types(), true ) ) {
 			return;
 		}
-		if ( get_post_meta( $post->ID, Lynbro_SEO_Robots::META_NOINDEX, true ) ) {
+		if ( get_post_meta( $post->ID, Lynbro_SEO_Robots::META_NOINDEX, true ) || Lynbro_SEO_Robots::is_funnel_page( $post ) ) {
 			return;
 		}
 		if ( get_transient( 'lynbro_seo_indexnow_' . $post->ID ) ) {

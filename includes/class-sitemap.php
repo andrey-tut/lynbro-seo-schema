@@ -168,7 +168,11 @@ class Lynbro_SEO_Sitemap {
 		 *
 		 * @param array<int,string> $types Post type names.
 		 */
-		return (array) apply_filters( 'lynbro_seo_sitemap_post_types', $types );
+		$types = (array) apply_filters( 'lynbro_seo_sitemap_post_types', $types );
+
+		// Page-builder templates last, so nothing re-adds them: their URLs only
+		// render a template or fall back to the front page.
+		return array_values( array_diff( $types, Lynbro_SEO_Robots::builder_types() ) );
 	}
 
 	/**
@@ -269,7 +273,7 @@ class Lynbro_SEO_Sitemap {
 		$homes = self::front_page_urls();
 		$count = 0;
 		foreach ( $query->posts as $id ) {
-			if ( get_post_meta( $id, Lynbro_SEO_Robots::META_NOINDEX, true ) ) {
+			if ( get_post_meta( $id, Lynbro_SEO_Robots::META_NOINDEX, true ) || Lynbro_SEO_Robots::is_funnel_page( get_post( $id ) ) ) {
 				continue;
 			}
 			if ( in_array( untrailingslashit( (string) get_permalink( $id ) ), $homes, true ) ) {
@@ -516,7 +520,7 @@ class Lynbro_SEO_Sitemap {
 		}
 
 		foreach ( $posts as $post ) {
-			if ( get_post_meta( $post->ID, Lynbro_SEO_Robots::META_NOINDEX, true ) ) {
+			if ( get_post_meta( $post->ID, Lynbro_SEO_Robots::META_NOINDEX, true ) || Lynbro_SEO_Robots::is_funnel_page( $post ) ) {
 				continue;
 			}
 			$loc = (string) get_permalink( $post );

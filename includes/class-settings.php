@@ -93,6 +93,8 @@ class Lynbro_SEO_Settings {
 
 			// What search engines may index.
 			'noindex'                 => array(),
+			'funnel_noindex'          => 1, // Cart, checkout, account, thank-you and booking-confirmation pages stay out of search.
+			'funnel_slugs'            => '', // Extra page slugs treated as funnel pages, comma-separated.
 			'disable'                 => array(),
 			'indexnow_enabled'        => 0,
 			'lead_over_yoast'         => 0, // Write the head here although Yoast is (network-)active; Yoast's front end is silenced on this site.
@@ -409,6 +411,10 @@ class Lynbro_SEO_Settings {
 			}
 			unset( $clean[''] );
 			$out['noindex'] = $clean;
+
+			$out['funnel_noindex'] = empty( $input['funnel_noindex'] ) ? 0 : 1;
+			$slugs                 = isset( $input['funnel_slugs'] ) ? explode( ',', (string) wp_unslash( $input['funnel_slugs'] ) ) : array();
+			$out['funnel_slugs']   = implode( ', ', array_values( array_unique( array_filter( array_map( 'sanitize_title', $slugs ) ) ) ) );
 		}
 
 		if ( isset( $input['templates'] ) && is_array( $input['templates'] ) ) {

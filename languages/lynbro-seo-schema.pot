@@ -1802,3 +1802,24 @@ msgstr ""
 #: lynbro-seo-schema.php
 msgid "https://lynbro.dk"
 msgstr ""
+
+#: admin/settings.php:347
+msgid "Funnel pages"
+msgstr ""
+
+#: admin/settings.php:352
+msgid ""
+"Keep cart, checkout, account, thank-you and booking-confirmation pages out of"
+" search and out of the sitemap"
+msgstr ""
+
+#: admin/settings.php:356
+msgid "Other funnel pages (page slugs, comma-separated)"
+msgstr ""
+
+#: admin/settings.php:362
+msgid ""
+"Always included: WooCommerce cart, checkout and account pages, and pages with"
+" these slugs: %s. A page with \"Index even if the rules say no\" ticked in "
+"its SEO box is never treated as a funnel page."
+msgstr ""
