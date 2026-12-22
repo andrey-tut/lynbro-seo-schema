@@ -460,8 +460,11 @@ class Lynbro_SEO_Schema {
 	/**
 	 * FAQPage built from the questions already visible on the page.
 	 *
-	 * Reads every `<details class="lynbro-faq-item"><summary>Q</summary>A</details>`
-	 * in the post content and, on block themes, in the current template —
+	 * Reads the questions a visitor can open on the page — our
+	 * `<details class="lynbro-faq-item">`, the core Details block whose summary
+	 * is a question, and the FAQ blocks of Yoast SEO and Rank Math (their saved
+	 * HTML stays in the post after a move) — in the post content and, on block
+	 * themes, in the current template —
 	 * block themes render the template before `wp_head`, but its raw markup is
 	 * still in `$_wp_current_template_content`. Only what a visitor can read is
 	 * described, which is what Google's structured-data policy asks for.
@@ -488,19 +491,14 @@ class Lynbro_SEO_Schema {
 			// A pattern or reusable block inserted by reference (<!-- wp:pattern
 			// {"slug":"lynbro-direction/faq"} /-->, <!-- wp:block {"ref":12} /-->)
 			// carries its questions only once rendered.
-			if ( false === strpos( $html, 'lynbro-faq-item' ) && self::has_block_reference( $html ) ) {
+			if ( ! self::has_faq_markup( $html ) && self::has_block_reference( $html ) ) {
 				$html = self::render_references( $html );
 			}
-			if ( false === strpos( $html, 'lynbro-faq-item' ) ) {
+			if ( ! self::has_faq_markup( $html ) ) {
 				continue;
 			}
-			preg_match_all( '#<details[^>]*class="[^"]*\blynbro-faq-item\b[^"]*"[^>]*>\s*<summary[^>]*>(.*?)</summary>(.*?)</details>#is', $html, $rows, PREG_SET_ORDER );
-			foreach ( $rows as $row ) {
-				$question = trim( html_entity_decode( wp_strip_all_tags( $row[1] ), ENT_QUOTES, 'UTF-8' ) );
-				$answer   = trim( (string) preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( $row[2] ), ENT_QUOTES, 'UTF-8' ) ) );
-				if ( '' !== $question && '' !== $answer ) {
-					$items[ $question ] = $answer;
-				}
+			foreach ( self::faq_items( $html ) as $question => $answer ) {
+				$items[ $question ] = $answer;
 			}
 		}
 
@@ -534,6 +532,76 @@ class Lynbro_SEO_Schema {
 			'inLanguage' => $page['inLanguage'],
 			'mainEntity' => $questions,
 		);
+	}
+
+	/**
+	 * Does this markup hold a FAQ we read?
+	 *
+	 * @param string $html Markup.
+	 * @return bool
+	 */
+	private static function has_faq_markup( $html ) {
+		return false !== strpos( $html, 'lynbro-faq-item' )
+			|| false !== strpos( $html, 'wp-block-details' )
+			|| false !== strpos( $html, 'schema-faq-question' )
+			|| false !== strpos( $html, 'rank-math-question' );
+	}
+
+	/**
+	 * Question => answer pairs from FAQ markup.
+	 *
+	 * A core Details block counts only when its summary is a question (ends in
+	 * "?"), because the block is also used for spoilers and "read more" boxes.
+	 *
+	 * @param string $html Markup.
+	 * @return array<string,string>
+	 */
+	public static function faq_items( $html ) {
+		$items = array();
+		$clean = static function ( $text, $collapse ) {
+			$text = trim( html_entity_decode( wp_strip_all_tags( (string) $text ), ENT_QUOTES, 'UTF-8' ) );
+			return $collapse ? trim( (string) preg_replace( '/\s+/u', ' ', $text ) ) : $text;
+		};
+
+		// Our own pattern, and the core Details block.
+		preg_match_all( '#<details([^>]*)>\s*<summary[^>]*>(.*?)</summary>(.*?)</details>#is', $html, $rows, PREG_SET_ORDER );
+		foreach ( $rows as $row ) {
+			$ours = (bool) preg_match( '#class="[^"]*\blynbro-faq-item\b#i', $row[1] );
+			$core = (bool) preg_match( '#class="[^"]*\bwp-block-details\b#i', $row[1] );
+			if ( ! $ours && ! $core ) {
+				continue;
+			}
+			$question = $clean( $row[2], false );
+			$answer   = $clean( $row[3], true );
+			if ( $core && ! preg_match( '/[?？؟]\s*$/u', $question ) ) {
+				continue;
+			}
+			if ( '' !== $question && '' !== $answer ) {
+				$items[ $question ] = $answer;
+			}
+		}
+
+		// Yoast SEO FAQ block: <strong class="schema-faq-question">Q</strong> <p class="schema-faq-answer">A</p>.
+		preg_match_all( '#class="schema-faq-question"[^>]*>(.*?)</strong>\s*<p[^>]*class="schema-faq-answer"[^>]*>(.*?)</p>#is', $html, $rows, PREG_SET_ORDER );
+		foreach ( $rows as $row ) {
+			$question = $clean( $row[1], false );
+			$answer   = $clean( $row[2], true );
+			if ( '' !== $question && '' !== $answer ) {
+				$items[ $question ] = $answer;
+			}
+		}
+
+		// Rank Math FAQ block: <h3 class="rank-math-question">Q</h3><div class="rank-math-answer">A</div>.
+		preg_match_all( '#<(h[1-6]|div|p|strong)[^>]*class="[^"]*\brank-math-question\b[^"]*"[^>]*>(.*?)</\1>\s*<div[^>]*class="[^"]*\brank-math-answer\b[^"]*"[^>]*>(.*?)</div>#is', $html, $rows, PREG_SET_ORDER );
+		foreach ( $rows as $row ) {
+			$question = $clean( $row[2], false );
+			$answer   = $clean( $row[3], true );
+			if ( '' !== $question && '' !== $answer ) {
+				$items[ $question ] = $answer;
+			}
+		}
+
+		return $items;
 	}
 
 	/**

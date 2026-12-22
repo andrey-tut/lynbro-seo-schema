@@ -3,7 +3,7 @@
  * Plugin Name: Lynbro SEO Schema
  * Plugin URI:  https://plugins.lynbro.dk/lynbro-seo-schema
  * Description: Titles, meta descriptions, OpenGraph, canonical URLs, breadcrumbs, indexing rules, sitemap and a full schema.org graph — plus webmaster verification, a one-click import from Yoast SEO and an optional llms.txt. Everything free, nothing gated.
- * Version:     1.8.1
+ * Version:     1.8.2
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author:      LynBro ApS
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LYNBRO_SEO_VERSION', '1.8.1' );
+define( 'LYNBRO_SEO_VERSION', '1.8.2' );
 define( 'LYNBRO_SEO_FILE', __FILE__ );
 define( 'LYNBRO_SEO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LYNBRO_SEO_URL', plugin_dir_url( __FILE__ ) );

@@ -146,6 +146,13 @@ class Lynbro_SEO_Robots {
 			return 'funnel';
 		}
 
+		// The "noindex" box on a category / tag edit screen (and the per-term
+		// noindex the importers bring from Yoast, Rank Math, SEOPress, AIOSEO, TSF).
+		// The sitemap already left such a term out; the page must say so too.
+		if ( 'term' === $context->type && $context->term instanceof WP_Term && get_term_meta( $context->term->term_id, self::META_NOINDEX, true ) ) {
+			return 'term_meta';
+		}
+
 		$rules = Lynbro_SEO_Settings::get( 'noindex', array() );
 		$rules = is_array( $rules ) ? $rules : array();
 

@@ -4,7 +4,7 @@ Tags: seo, schema, breadcrumbs, opengraph, sitemap
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8.1
+Stable tag: 1.8.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,7 +25,7 @@ your server, for as long as you keep the plugin.
 * **OpenGraph and X cards** — correct previews when a page is shared, with per-page overrides and a site-wide fallback image.
 * **Canonical URLs** — including paged archives, with a per-page override.
 * **sitemap.xml** — an index plus one file per thousand URLs, so it stays fast on a large catalogue.
-* **A full schema.org graph** — `Organization` (or `Person`) with logo, address, VAT/CVR identifier, opening hours and social profiles; `WebSite`, `WebPage`, `BreadcrumbList`, `Article` and `FAQPage` (built from the questions visible on the page), all linked to one another rather than repeated.
+* **A full schema.org graph** — `Organization` (or `Person`) with logo, address, VAT/CVR identifier, opening hours and social profiles; `WebSite`, `WebPage`, `BreadcrumbList`, `Article` and `FAQPage` (built from the questions visible on the page: core Details blocks whose summary is a question, and the FAQ blocks Yoast SEO and Rank Math leave in your posts), all linked to one another rather than repeated.
 * **Webmaster verification** — Google Search Console, Bing, Yandex, Meta (Facebook) domain verification and Pinterest. Paste the code or the whole meta tag; the Google HTML file and `BingSiteAuth.xml` are answered from the settings, so nothing has to be uploaded.
 * **llms.txt** — an optional plain-text summary of your site for assistants that read rather than crawl. Off until you switch it on.
 
@@ -187,6 +187,12 @@ because they are your writing.
 
 == Changelog ==
 
+= 1.8.2 =
+* Fixed: the "noindex" box on a category, tag or other term (and the term noindex imported from Yoast, Rank Math, SEOPress, AIOSEO or TSF) now puts noindex on the archive page itself; before, only the sitemap left the term out.
+* FAQPage now also comes from the core Details block when its summary is a question, and from the FAQ blocks of Yoast SEO and Rank Math that stay in your posts after a move. Before, only our own theme's FAQ markup counted, so a site moving from Yoast lost its FAQ markup.
+* llms.txt: page descriptions with template variables (for example an imported `%%title%%`) are expanded as on the page, and text from neighbouring blocks no longer runs together.
+* Yoast import: Undo now also removes the term titles, descriptions and noindex it brought in, and each import takes its own settings snapshot, so undoing a later import no longer resets settings changed in between.
+
 = 1.8.1 =
 * Funnel pages: the built-in slug list also covers tak-for-din-bestilling, kvittering, order-confirmation, ordrebekraeftelse, kasse and min-konto, so a fresh Danish or English shop or salon needs no setup. Own slugs still go in Settings → Indexing → Funnel pages.
 
@@ -310,6 +316,9 @@ because they are your writing.
 * First release.
 
 == Upgrade Notice ==
+
+= 1.8.2 =
+Term noindex now reaches the archive page; FAQPage from core Details and Yoast/Rank Math FAQ blocks; safer Yoast Undo.
 
 = 1.7.0 =
 The assistant now uses the AI provider connected under Settings → Connectors (WordPress 7.0+); the OpenAI key stored by earlier versions is removed.

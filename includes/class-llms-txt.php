@@ -325,7 +325,9 @@ class Lynbro_SEO_Llms_Txt {
 			$lines[] = $level . ' ' . self::plain( $object ? (string) $object->labels->name : $type );
 			$lines[] = '';
 			foreach ( $posts as $post ) {
-				$summary = (string) get_post_meta( $post->ID, '_lynbro_seo_desc', true );
+				// The description as the page itself prints it: an imported
+				// "%%title%% …" template must not reach the file as raw text.
+				$summary = Lynbro_SEO_Vars::replace( (string) get_post_meta( $post->ID, '_lynbro_seo_desc', true ), Lynbro_SEO_Context::for_post( $post ) );
 				if ( '' === $summary ) {
 					$summary = wp_strip_all_tags( (string) $post->post_excerpt );
 				}
@@ -393,7 +395,10 @@ class Lynbro_SEO_Llms_Txt {
 	 * @return string
 	 */
 	public static function separate_elements( $html ) {
-		$box = 'span|div|p|a|li|dt|dd|td|th|tr|section|article|header|footer|aside|nav|main|figure|figcaption|label|button|small|blockquote|ul|ol|dl|table|h[1-6]|img|picture|input|select|textarea';
+		// Block comments sit between blocks (</details><!-- /wp:details --><!-- wp:details --><details>)
+		// and would hide the boundary from the rules below.
+		$html = (string) preg_replace( '#<!--.*?-->#s', '', (string) $html );
+		$box  = 'span|div|p|a|li|dt|dd|td|th|tr|section|article|header|footer|aside|nav|main|figure|figcaption|label|button|small|blockquote|ul|ol|dl|table|h[1-6]|img|picture|input|select|textarea|details|summary';
 		// An element ends and the next box begins: </span><span>, </i></span><span>, </a><a>.
 		$html = (string) preg_replace( '#(</[a-z][a-z0-9]*\s*>)(?=<(?:' . $box . ')\b)#i', '$1 ', $html );
 		// A box ends and any element begins: </div><em>, </td><strong>.

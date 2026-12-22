@@ -645,8 +645,14 @@ class Lynbro_SEO_Import_Yoast {
 		);
 
 		if ( ! $dry ) {
-			$check = self::verify_backup();
-			if ( empty( $check['ok'] ) ) {
+			// A snapshot belongs to one import: the settings as they were right
+			// before it. When nothing is waiting to be undone (first run, or the
+			// last run was undone), take a fresh one — an old snapshot would make
+			// Undo wipe every setting changed since (owner's name, llms.txt …).
+			$state   = get_option( self::STATE_OPTION, array() );
+			$pending = is_array( $state ) && ( ! empty( $state['journal'] ) || ! empty( $state['terms'] ) );
+			$check   = self::verify_backup();
+			if ( ! $pending || empty( $check['ok'] ) ) {
 				self::backup();
 			}
 		}
@@ -726,11 +732,12 @@ class Lynbro_SEO_Import_Yoast {
 			}
 		}
 
-		$report['terms_changed'] = self::import_terms( $dry );
+		$term_journal            = array();
+		$report['terms_changed'] = self::import_terms( $dry, $term_journal );
 
 		if ( ! $dry ) {
 			$report['touched'] = array_keys( $journal );
-			self::remember_run( $report, $journal );
+			self::remember_run( $report, $journal, $term_journal );
 		}
 
 		$report['finished'] = time();
@@ -741,10 +748,11 @@ class Lynbro_SEO_Import_Yoast {
 	/**
 	 * Term settings, from Yoast's single option row.
 	 *
-	 * @param bool $dry Do not write.
+	 * @param bool                              $dry     Do not write.
+	 * @param array<int,array<string,?string>> $journal Filled with term id => field => previous value.
 	 * @return int Terms changed.
 	 */
-	private static function import_terms( $dry ) {
+	private static function import_terms( $dry, &$journal = array() ) {
 		$data = get_option( 'wpseo_taxonomy_meta', array() );
 		if ( ! is_array( $data ) ) {
 			return 0;
@@ -779,6 +787,7 @@ class Lynbro_SEO_Import_Yoast {
 					}
 					if ( ! $dry ) {
 						update_term_meta( $term_id, $ours, (string) $fields[ $theirs ] );
+						$journal[ $term_id ][ $ours ] = null;
 					}
 					$touched = true;
 				}
@@ -787,6 +796,7 @@ class Lynbro_SEO_Import_Yoast {
 					if ( ! (string) get_term_meta( $term_id, '_lynbro_seo_noindex', true ) ) {
 						if ( ! $dry ) {
 							update_term_meta( $term_id, '_lynbro_seo_noindex', '1' );
+							$journal[ $term_id ]['_lynbro_seo_noindex'] = null;
 						}
 						$touched = true;
 					}
@@ -807,9 +817,10 @@ class Lynbro_SEO_Import_Yoast {
 	 *
 	 * @param array<string,mixed>             $report  Run report.
 	 * @param array<int,array<string,?string>> $journal Post id => field => previous value.
+	 * @param array<int,array<string,?string>> $terms   Term id => field => previous value.
 	 * @return void
 	 */
-	private static function remember_run( $report, $journal ) {
+	private static function remember_run( $report, $journal, $terms = array() ) {
 		$state = get_option( self::STATE_OPTION, array() );
 		$state = is_array( $state ) ? $state : array();
 
@@ -832,6 +843,16 @@ class Lynbro_SEO_Import_Yoast {
 			'terms_changed'  => $report['terms_changed'],
 		);
 		$state['journal']  = $previous;
+
+		$previous_terms = isset( $state['terms'] ) && is_array( $state['terms'] ) ? $state['terms'] : array();
+		foreach ( $terms as $term_id => $fields ) {
+			foreach ( $fields as $field => $was ) {
+				if ( ! isset( $previous_terms[ $term_id ] ) || ! array_key_exists( $field, $previous_terms[ $term_id ] ) ) {
+					$previous_terms[ $term_id ][ $field ] = $was;
+				}
+			}
+		}
+		$state['terms'] = $previous_terms;
 
 		update_option( self::STATE_OPTION, $state, false );
 	}
@@ -872,6 +893,24 @@ class Lynbro_SEO_Import_Yoast {
 			}
 		}
 
+		// Term rows: the importer only fills empty fields, so undo removes them.
+		if ( is_array( $state ) && ! empty( $state['terms'] ) && is_array( $state['terms'] ) ) {
+			foreach ( $state['terms'] as $term_id => $fields ) {
+				if ( ! is_array( $fields ) ) {
+					continue;
+				}
+				foreach ( $fields as $field => $was ) {
+					if ( null === $was || '' === $was ) {
+						delete_term_meta( (int) $term_id, (string) $field );
+						++$report['fields_deleted'];
+						continue;
+					}
+					update_term_meta( (int) $term_id, (string) $field, $was );
+					++$report['fields_restored'];
+				}
+			}
+		}
+
 		if ( is_array( $backup ) && array_key_exists( 'settings', $backup ) ) {
 			update_option( LYNBRO_SEO_OPTION, $backup['settings'] );
 			Lynbro_SEO_Settings::flush();
@@ -879,6 +918,8 @@ class Lynbro_SEO_Import_Yoast {
 		}
 
 		delete_option( self::STATE_OPTION );
+		// The snapshot has been used; the next import takes its own.
+		delete_option( self::BACKUP_OPTION );
 
 		return $report;
 	}

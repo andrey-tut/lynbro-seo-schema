@@ -87,6 +87,21 @@ class Lynbro_SEO_Context {
 	}
 
 	/**
+	 * A context for one post outside its own request (llms.txt, lists), so
+	 * template variables in its title or description expand as on its page.
+	 *
+	 * @param WP_Post $post Post.
+	 * @return Lynbro_SEO_Context
+	 */
+	public static function for_post( $post ) {
+		$ctx            = new self();
+		$ctx->type      = 'singular';
+		$ctx->post      = $post;
+		$ctx->post_type = $post->post_type;
+		return $ctx;
+	}
+
+	/**
 	 * Drop the memo — tests and `switch_to_blog()` need it.
 	 *
 	 * @return void
