@@ -356,12 +356,14 @@ class Lynbro_SEO_Sitemap {
 
 		foreach ( $languages ? array() : self::included_types() as $type ) {
 			$total = self::count_type( $type );
-			if ( $total < 1 ) {
+			// The first type's first chunk also carries the front page, so it is
+			// listed even when the site has none of that type (pages, no posts).
+			if ( $total < 1 && ( self::included_types()[0] ?? '' ) !== $type ) {
 				continue;
 			}
 			// The newest change of the type, so a crawler can skip chunks that did not move.
 			$lastmod = (string) get_lastpostmodified( 'gmt', $type );
-			$pages   = (int) ceil( $total / self::PER_PAGE );
+			$pages   = max( 1, (int) ceil( $total / self::PER_PAGE ) );
 			for ( $page = 1; $page <= $pages; $page++ ) {
 				$entries[] = array( home_url( '/sitemap-' . $type . '-' . $page . '.xml' ), $lastmod );
 			}

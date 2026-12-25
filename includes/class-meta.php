@@ -160,18 +160,17 @@ class Lynbro_SEO_Meta {
 
 		$custom = self::object_value( $context, 'title' );
 		if ( '' !== $custom ) {
-			return Lynbro_SEO_Vars::replace( $custom, $context );
+			$title = Lynbro_SEO_Vars::replace( $custom, $context );
+		} else {
+			$template = self::template( $context, 'title' );
+			if ( '' === $template ) {
+				$template = (string) Lynbro_SEO_Settings::get( 'site_title_tpl', '%%title%% %%sep%% %%sitename%%' );
+			}
+			$title = Lynbro_SEO_Vars::replace( $template, $context );
 		}
-
-		$template = self::template( $context, 'title' );
-		if ( '' === $template ) {
-			$template = (string) Lynbro_SEO_Settings::get( 'site_title_tpl', '%%title%% %%sep%% %%sitename%%' );
-		}
-
-		$title = Lynbro_SEO_Vars::replace( $template, $context );
 
 		/**
-		 * Filter the resolved title.
+		 * Filter the resolved title, typed by the owner or built from the template.
 		 *
 		 * @param string             $title   Resolved title.
 		 * @param Lynbro_SEO_Context $context The request.

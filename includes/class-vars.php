@@ -217,6 +217,10 @@ class Lynbro_SEO_Vars {
 			$values['title']        = $values['searchphrase'];
 		}
 
+		if ( 'notfound' === $context->type ) {
+			$values['title'] = __( 'Page not found', 'lynbro-seo-schema' );
+		}
+
 		if ( 'post_type_archive' === $context->type && $context->post_type ) {
 			$type_object = get_post_type_object( $context->post_type );
 			if ( $type_object ) {

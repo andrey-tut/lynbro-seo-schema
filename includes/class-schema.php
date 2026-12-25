@@ -133,7 +133,19 @@ class Lynbro_SEO_Schema {
 	 */
 	public static function publisher_id() {
 		$kind = Lynbro_SEO_Settings::get( 'org_kind', 'company' );
-		return self::publisher_url() . ( 'person' === $kind ? '#person' : '#organization' );
+		$id   = self::publisher_url() . ( 'person' === $kind ? '#person' : '#organization' );
+
+		/**
+		 * Filter the publisher's `@id`.
+		 *
+		 * For a site whose theme or older plugins already describe the business
+		 * under another id (for example `#business`): return that id and search
+		 * engines keep reading one entity.
+		 *
+		 * @param string $id   The id, an absolute URL with a fragment.
+		 * @param string $kind `company` or `person`.
+		 */
+		return (string) apply_filters( 'lynbro_seo_publisher_id', $id, $kind );
 	}
 
 	/**
@@ -197,6 +209,9 @@ class Lynbro_SEO_Schema {
 		if ( $logo ) {
 			$node['logo']  = array( '@id' => $logo['@id'] );
 			$node['image'] = array( '@id' => $logo['@id'] );
+		} elseif ( 'person' !== $kind && '' !== (string) $settings['default_og'] ) {
+			// Google asks a local business for an image: without a logo, the sharing image is it.
+			$node['image'] = (string) $settings['default_og'];
 		}
 
 		if ( '' !== (string) $settings['org_phone'] ) {

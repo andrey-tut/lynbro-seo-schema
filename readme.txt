@@ -4,7 +4,7 @@ Tags: seo, schema, breadcrumbs, opengraph, sitemap
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8.2
+Stable tag: 1.8.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -186,6 +186,13 @@ removes its settings; your per-page titles and descriptions are left alone,
 because they are your writing.
 
 == Changelog ==
+
+= 1.8.3 =
+* Fixed: on a site with pages but no blog posts the home page was missing from sitemap.xml. It is listed again.
+* The `lynbro_seo_title` filter now also runs on titles you typed yourself, not only on titles built from a template.
+* 404 pages have their own title ("Page not found") instead of only the site name.
+* The business in the schema.org graph gets your default sharing image when no logo is set (search engines ask a local business for one).
+* New filter `lynbro_seo_publisher_id`: keep the schema.org @id your theme or older plugins already use for the business, so search engines see one entity.
 
 = 1.8.2 =
 * Fixed: the "noindex" box on a category, tag or other term (and the term noindex imported from Yoast, Rank Math, SEOPress, AIOSEO or TSF) now puts noindex on the archive page itself; before, only the sitemap left the term out.
